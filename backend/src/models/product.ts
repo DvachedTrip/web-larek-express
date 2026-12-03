@@ -1,4 +1,4 @@
-import { Schema, model } from "mongoose";
+import { Schema, model } from 'mongoose';
 
 interface IProduct {
   title: string;
@@ -25,4 +25,4 @@ const productSchema = new Schema<IProduct>({
   price: { type: Number, default: null },
 });
 
-export default model<IProduct>("product", productSchema);
+export default model<IProduct>('product', productSchema);
