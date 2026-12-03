@@ -1,5 +1,8 @@
 import { Request, Response, NextFunction } from 'express';
+import { Error as MongooseError } from 'mongoose';
 import Product from '../models/product';
+import BadRequestError from '../errors/bad-request-error';
+import ConflictError from '../errors/conflict-error';
 
 export const getProducts = (
   _req: Request,
@@ -31,5 +34,13 @@ export const postProduct = (
     .then((product) => {
       res.status(201).send(product);
     })
-    .catch((err) => next(err));
+    .catch((err) => {
+      if (err instanceof MongooseError.ValidationError) {
+        return next(new BadRequestError('Ошибка валидации данных при создании товара'));
+      }
+      if (err instanceof Error && err.message.includes('E11000')) {
+        return next(new ConflictError('Товар с таким названием уже существует'));
+      }
+      return next(err);
+    });
 };
