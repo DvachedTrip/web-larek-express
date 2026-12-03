@@ -36,7 +36,8 @@ export const postProduct = (
     })
     .catch((err) => {
       if (err instanceof MongooseError.ValidationError) {
-        return next(new BadRequestError('Ошибка валидации данных при создании товара'));
+        const message = Object.values(err.errors).map((e) => e.message).join('; ');
+        return next(new BadRequestError(message));
       }
       if (err instanceof Error && err.message.includes('E11000')) {
         return next(new ConflictError('Товар с таким названием уже существует'));
